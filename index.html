@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIAG-08 | Agentic AI RBAC</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0f;
+            color: #ffffff;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+        
+        /* Login Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a0f 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .login-container::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+            top: -300px;
+            left: -300px;
+            animation: float 20s infinite ease-in-out;
+        }
+        .login-container::after {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%);
+            bottom: -300px;
+            right: -300px;
+            animation: float 20s infinite ease-in-out reverse;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+        .login-box {
+            background: rgba(26, 26, 37, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(53, 53, 69, 0.5);
+            border-radius: 24px;
+            padding: 48px;
+            width: 100%;
+            max-width: 440px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.5);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.5); }
+            50% { box-shadow: 0 30px 60px -10px rgba(99, 102, 241, 0.7); }
+        }
+        .logo svg {
+            width: 40px;
+            height: 40px;
+            color: white;
+        }
+        .login-title {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .login-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .login-title p {
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .input-wrapper {
+            position: relative;
+        }
+        .input-wrapper svg {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            width: 20px;
+            height: 20px;
+        }
+        .input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: #12121a;
+            border: 1px solid #353545;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 15px;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        .input::placeholder {
+            color: #4b5563;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.5);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-secondary {
+            background: #252536;
+            border: 1px solid #353545;
+            margin-top: 12px;
+        }
+        .btn-secondary:hover {
+            background: #353545;
+            box-shadow: none;
+        }
+        .error {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 12px;
+            text-align: center;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .demo-buttons {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #353545;
+        }
+        .demo-buttons p {
+            color: #6b7280;
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .demo-btn {
+            padding: 10px;
+            background: #1a1a25;
+            border: 1px solid #353545;
+            border-radius: 8px;
+            color: #9ca3af;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: capitalize;
+        }
+        .demo-btn:hover {
+            background: #252536;
+            color: white;
+            border-color: #6366f1;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard {
+            min-height: 100vh;
+            background: #0a0a0f;
+        }
+        .header {
+            background: rgba(26, 26, 37, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(53, 53, 69, 0.5);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-left h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .header-left p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-admin {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+        .badge-manager {
+            background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+            color: white;
+        }
+        .badge-user {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+        }
+        .badge-guest {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            color: white;
+        }
+        .logout-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid #353545;
+            border-radius: 8px;
+            color: #9ca3af;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .logout-btn:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+        .nav {
+            display: flex;
+            gap: 8px;
+            margin: 32px 0;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        .nav-btn {
+            padding: 12px 24px;
+            background: transparent;
+            border: 1px solid #353545;
+            border-radius: 12px;
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-btn:hover {
+            background: #1a1a25;
+            color: white;
+            border-color: #6366f1;
+        }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border-color: transparent;
+        }
+        .card {
+            background: rgba(26, 26, 37, 0.6);
+            border: 1px solid rgba(53, 53, 69, 0.5);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .card-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(139,92,246,0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%);
+            opacity: 0.5;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .stat-label {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+        .stat-card.danger {
+            background: linear-gradient(135deg, rgba(239,68,68,0.1) 0%, rgba(248,113,113,0.1) 100%);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+        .stat-card.danger .stat-icon {
+            background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+        }
+        .stat-card.success {
+            background: linear-gradient(135deg, rgba(16,185,129,0.1) 0%, rgba(52,211,153,0.1) 100%);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+        .stat-card.success .stat-icon {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+        }
+        .risk-meter {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .risk-meter svg {
+            transform: rotate(-90deg);
+        }
+        .risk-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .risk-value .percent {
+            font-size: 48px;
+            font-weight: 700;
+        }
+        .risk-value .label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .access-test {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .access-btn {
+            padding: 12px 20px;
+            background: #1a1a25;
+            border: 1px solid #353545;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .access-btn:hover {
+            border-color: #6366f1;
+            background: #252536;
+        }
+        .result-box {
+            padding: 20px;
+            background: #12121a;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #353545;
+        }
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        .result-label {
+            color: #6b7280;
+        }
+        .result-value {
+            font-weight: 600;
+        }
+        .result-value.granted { color: #10b981; }
+        .result-value.denied { color: #ef4444; }
+        .result-value.escalated { color: #f59e0b; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            padding: 16px;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #353545;
+        }
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #252536;
+        }
+        tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+        .user-name {
+            font-weight: 500;
+        }
+        .user-email {
+            color: #6b7280;
+            font-size: 13px;
+        }
+        .decision-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .decision-badge.granted {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .decision-badge.denied {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .decision-badge.escalated {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .risk-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .risk-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .risk-dot.low { background: #10b981; }
+        .risk-dot.medium { background: #3b82f6; }
+        .risk-dot.high { background: #f59e0b; }
+        .risk-dot.critical { background: #ef4444; }
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #353545;
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .agent-card {
+            background: linear-gradient(135deg, rgba(99,102,241,0.05) 0%, rgba(139,92,246,0.05) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .agent-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .agent-icon svg {
+            width: 20px;
+            height: 20px;
+            color: white;
+        }
+        .agent-name {
+            font-weight: 600;
+        }
+        .agent-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #10b981;
+        }
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        const API_URL = 'http://localhost:5000';
+        
+        // Icons
+        const ShieldIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+        );
+        
+        const MailIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+        );
+        
+        const LockIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+        );
+        
+        const UsersIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+            </svg>
+        );
+        
+        const ChartIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+        );
+        
+        const AlertIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+        );
+        
+        const BrainIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+            </svg>
+        );
+        
+        const DocumentIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+        );
+        
+        const ActivityIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+        );
+
+        // Login Component
+        function Login({ onLogin }) {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+            
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setError('');
+                
+                try {
+                    const res = await axios.post(`${API_URL}/api/auth/login`, { email, password });
+                    localStorage.setItem('token', res.data.token);
+                    onLogin(res.data.user);
+                } catch (err) {
+                    setError(err.response?.data?.error || 'Login failed');
+                } finally {
+                    setLoading(false);
+                }
+            };
+            
+            const fillCredentials = (role) => {
+                const creds = {
+                    admin: { email: 'admin@aiag08.com', password: 'admin123' },
+                    manager: { email: 'manager@aiag08.com', password: 'manager123' },
+                    user: { email: 'user@aiag08.com', password: 'user123' }
+                };
+                setEmail(creds[role].email);
+                setPassword(creds[role].password);
+            };
+            
+            return (
+                <div className="login-container">
+                    <div className="login-box">
+                        <div className="logo">
+                            <ShieldIcon />
+                        </div>
+                        <div className="login-title">
+                            <h1>AIAG-08</h1>
+                            <p>Agentic AI RBAC System</p>
+                        </div>
+                        
+                        <form onSubmit={handleSubmit}>
+                            <div className="input-group">
+                                <label>Email Address</label>
+                                <div className="input-wrapper">
+                                    <MailIcon />
+                                    <input 
+                                        className="input" 
+                                        type="email" 
+                                        placeholder="admin@aiag08.com"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                            
+                            <div className="input-group">
+                                <label>Password</label>
+                                <div className="input-wrapper">
+                                    <LockIcon />
+                                    <input 
+                                        className="input" 
+                                        type="password" 
+                                        placeholder="••••••••"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                            
+                            <button type="submit" className="btn" disabled={loading}>
+                                {loading ? 'Signing in...' : 'Sign In'}
+                            </button>
+                            
+                            {error && <div className="error">{error}</div>}
+                        </form>
+                        
+                        <div className="demo-buttons">
+                            <p>Quick Demo Login</p>
+                            <div className="demo-grid">
+                                <button className="demo-btn" onClick={() => fillCredentials('admin')}>Admin</button>
+                                <button className="demo-btn" onClick={() => fillCredentials('manager')}>Manager</button>
+                                <button className="demo-btn" onClick={() => fillCredentials('user')}>User</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Dashboard Component
+        function Dashboard({ user, onLogout }) {
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [stats, setStats] = useState(null);
+            const [users, setUsers] = useState([]);
+            const [logs, setLogs] = useState([]);
+            const [accessResult, setAccessResult] = useState(null);
+            const [loading, setLoading] = useState(true);
+            const [aiStats, setAiStats] = useState(null);
+            
+            const token = localStorage.getItem('token');
+            const config = { headers: { Authorization: `Bearer ${token}` } };
+            
+            useEffect(() => {
+                fetchData();
+                const interval = setInterval(fetchData, 10000);
+                return () => clearInterval(interval);
+            }, []);
+            
+            const fetchData = async () => {
+                try {
+                    const [statsRes, usersRes, aiRes] = await Promise.all([
+                        axios.get(`${API_URL}/api/dashboard/stats`, config),
+                        axios.get(`${API_URL}/api/users`, config).catch(() => ({ data: [] })),
+                        axios.get(`${API_URL}/api/agentic-ai/stats`, config).catch(() => ({ data: null }))
+                    ]);
+                    
+                    setStats(statsRes.data);
+                    setUsers(usersRes.data);
+                    setLogs(statsRes.data.recentActivity || []);
+                    setAiStats(aiRes.data);
+                    setLoading(false);
+                } catch (err) {
+                    console.error('Failed to fetch data');
+                    setLoading(false);
+                }
+            };
+            
+            const testAccess = async (resource) => {
+                try {
+                    const res = await axios.post(`${API_URL}/api/check-access`, { resource }, config);
+                    setAccessResult(res.data);
+                    fetchData();
+                } catch (err) {
+                    setAccessResult({ decision: 'error', error: err.response?.data?.error });
+                }
+            };
+            
+            const getRiskColor = (score) => {
+                if (score >= 0.8) return '#ef4444';
+                if (score >= 0.6) return '#f59e0b';
+                if (score >= 0.4) return '#3b82f6';
+                return '#10b981';
+            };
+            
+            const getRiskLabel = (score) => {
+                if (score >= 0.8) return 'Critical';
+                if (score >= 0.6) return 'High';
+                if (score >= 0.4) return 'Medium';
+                return 'Low';
+            };
+            
+            if (loading) {
+                return (
+                    <div className="loading">
+                        <div className="spinner"></div>
+                    </div>
+                );
+            }
+            
+            const renderDashboard = () => (
+                <div>
+                    <div className="stats-grid">
+                        <div className="stat-card">
+                            <div className="stat-icon"><UsersIcon /></div>
+                            <div className="stat-value">{stats?.users?.total || 0}</div>
+                            <div className="stat-label">Total Users</div>
+                        </div>
+                        <div className="stat-card success">
+                            <div className="stat-icon"><ShieldIcon /></div>
+                            <div className="stat-value" style={{color: '#10b981'}}>{stats?.access?.granted || 0}</div>
+                            <div className="stat-label">Access Granted</div>
+                        </div>
+                        <div className="stat-card danger">
+                            <div className="stat-icon"><AlertIcon /></div>
+                            <div className="stat-value" style={{color: '#ef4444'}}>{stats?.access?.denied || 0}</div>
+                            <div className="stat-label">Access Denied</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-icon"><ActivityIcon /></div>
+                            <div className="stat-value" style={{color: '#f59e0b'}}>{stats?.anomalies?.total || 0}</div>
+                            <div className="stat-label">Active Anomalies</div>
+                        </div>
+                    </div>
+                    
+                    <div className="card">
+                        <div className="card-header">
+                            <div>
+                                <div className="card-title">🤖 Agentic AI: Access Control Test</div>
+                                <div className="card-subtitle">Test AI-powered access decisions with different resources</div>
+                            </div>
+                        </div>
+                        
+                        <div className="access-test">
+                            <button className="access-btn" onClick={() => testAccess('users:list')}>Access Users</button>
+                            <button className="access-btn" onClick={() => testAccess('admin:panel')}>Access Admin Panel</button>
+                            <button className="access-btn" onClick={() => testAccess('system:config')}>System Config</button>
+                            <button className="access-btn" onClick={() => testAccess('public:data')}>Public Data</button>
+                        </div>
+                        
+                        {accessResult && (
+                            <div className="result-box">
+                                <div className="result-row">
+                                    <span className="result-label">Resource:</span>
+                                    <span className="result-value">{accessResult.resource}</span>
+                                </div>
+                                <div className="result-row">
+                                    <span className="result-label">Your Role:</span>
+                                    <span className={`badge badge-${accessResult.userRole}`}>{accessResult.userRole}</span>
+                                </div>
+                                <div className="result-row">
+                                    <span className="result-label">AI Decision:</span>
+                                    <span className={`result-value ${accessResult.decision}`}>{accessResult.decision.toUpperCase()}</span>
+                                </div>
+                                <div className="result-row">
+                                    <span className="result-label">Risk Level:</span>
+                                    <span className="result-value" style={{color: getRiskColor(accessResult.riskLevel)}}>
+                                        {(accessResult.riskLevel * 100).toFixed(0)}% ({getRiskLabel(accessResult.riskLevel)})
+                                    </span>
+                                </div>
+                                {accessResult.reason && (
+                                    <div className="result-row">
+                                        <span className="result-label">Reason:</span>
+                                        <span className="result-value" style={{fontSize: '13px', color: '#9ca3af'}}>{accessResult.reason}</span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                    
+                    <div className="card">
+                        <div className="card-header">
+                            <div>
+                                <div className="card-title">Recent Activity</div>
+                                <div className="card-subtitle">Real-time access monitoring</div>
+                            </div>
+                            <span style={{color: '#10b981', fontSize: '13px'}}>● Live</span>
+                        </div>
+                        
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Resource</th>
+                                    <th>Decision</th>
+                                    <th>Risk</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {logs.slice(0, 10).map((log, idx) => (
+                                    <tr key={idx}>
+                                        <td>
+                                            <div className="user-info">
+                                                <div className="user-avatar">{log.name?.charAt(0) || 'U'}</div>
+                                                <div>
+                                                    <div className="user-name">{log.name || 'Unknown'}</div>
+                                                    <div className="user-email">{log.email}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{log.resource}</td>
+                                        <td>
+                                            <span className={`decision-badge ${log.decision}`}>
+                                                {log.decision}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span className="risk-badge">
+                                                <span className={`risk-dot ${getRiskLabel(log.risk_level).toLowerCase()}`}></span>
+                                                {(log.risk_level * 100).toFixed(0)}%
+                                            </span>
+                                        </td>
+                                        <td style={{color: '#6b7280', fontSize: '13px'}}>
+                                            {new Date(log.timestamp).toLocaleTimeString()}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+            
+            const renderUsers = () => (
+                <div className="card">
+                    <div className="card-header">
+                        <div>
+                            <div className="card-title">User Management</div>
+                            <div className="card-subtitle">Manage users and their roles</div>
+                        </div>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Risk Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {users.map((user) => (
+                                <tr key={user.id}>
+                                    <td>
+                                        <div className="user-info">
+                                            <div className="user-avatar">{user.name?.charAt(0)}</div>
+                                            <div>
+                                                <div className="user-name">{user.name}</div>
+                                                <div className="user-email">{user.email}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span className={`badge badge-${user.role}`}>{user.role}</span></td>
+                                    <td>{user.status}</td>
+                                    <td>
+                                        <span className="risk-badge">
+                                            <span className={`risk-dot ${getRiskLabel(user.risk_score).toLowerCase()}`}></span>
+                                            {(user.risk_score * 100).toFixed(0)}%
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            );
+            
+            const renderAgenticAI = () => (
+                <div>
+                    <div className="card">
+                        <div className="card-header">
+                            <div>
+                                <div className="card-title">🧠 Agentic AI Layer</div>
+                                <div className="card-subtitle">Intelligent access control and monitoring</div>
+                            </div>
+                        </div>
+                        
+                        <div className="agents-grid">
+                            {aiStats && Object.entries(aiStats.agents).map(([key, agent]) => (
+                                <div className="agent-card" key={key}>
+                                    <div className="agent-header">
+                                        <div className="agent-icon"><BrainIcon /></div>
+                                        <div>
+                                            <div className="agent-name">{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}</div>
+                                            <div className="agent-status">
+                                                <span className="status-dot"></span>
+                                                {agent.status}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style={{color: '#6b7280', fontSize: '14px'}}>
+                                        Processed: <strong style={{color: 'white'}}>{agent.decisions || agent.anomalies || agent.policies || agent.logs || agent.insights}</strong> events
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    
+                    <div className="card">
+                        <div className="card-header">
+                            <div>
+                                <div className="card-title">System Risk Analysis</div>
+                                <div className="card-subtitle">Overall system security posture</div>
+                            </div>
+                        </div>
+                        
+                        <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '40px', alignItems: 'center'}}>
+                            <div className="risk-meter">
+                                <svg width="200" height="200" viewBox="0 0 200 200">
+                                    <circle cx="100" cy="100" r="90" fill="none" stroke="#252536" strokeWidth="12"/>
+                                    <circle 
+                                        cx="100" 
+                                        cy="100" 
+                                        r="90" 
+                                        fill="none" 
+                                        stroke={getRiskColor(stats?.access?.avg_risk || 0)} 
+                                        strokeWidth="12"
+                                        strokeDasharray={`${(stats?.access?.avg_risk || 0) * 565} 565`}
+                                        strokeLinecap="round"
+                                    />
+                                </svg>
+                                <div className="risk-value">
+                                    <div className="percent" style={{color: getRiskColor(stats?.access?.avg_risk || 0)}}>
+                                        {((stats?.access?.avg_risk || 0) * 100).toFixed(0)}%
+                                    </div>
+                                    <div className="label">Risk Level</div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div style={{marginBottom: '20px'}}>
+                                    <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '8px'}}>
+                                        <span style={{color: '#9ca3af'}}>AI Confidence</span>
+                                        <span style={{color: '#10b981', fontWeight: 600}}>94%</span>
+                                    </div>
+                                    <div style={{height: '6px', background: '#252536', borderRadius: '3px'}}>
+                                        <div style={{width: '94%', height: '100%', background: 'linear-gradient(90deg, #10b981, #34d399)', borderRadius: '3px'}}></div>
+                                    </div>
+                                </div>
+                                <div style={{marginBottom: '20px'}}>
+                                    <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '8px'}}>
+                                        <span style={{color: '#9ca3af'}}>System Health</span>
+                                        <span style={{color: '#3b82f6', fontWeight: 600}}>Optimal</span>
+                                    </div>
+                                    <div style={{height: '6px', background: '#252536', borderRadius: '3px'}}>
+                                        <div style={{width: '98%', height: '100%', background: 'linear-gradient(90deg, #3b82f6, #60a5fa)', borderRadius: '3px'}}></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+            
+            return (
+                <div className="dashboard">
+                    <div className="header">
+                        <div className="container">
+                            <div className="header-content">
+                                <div className="header-left">
+                                    <h1>Dashboard</h1>
+                                    <p>Welcome back, <span style={{color: '#6366f1', fontWeight: 600}}>{user.name}</span></p>
+                                </div>
+                                <div className="header-right">
+                                    <span className={`badge badge-${user.role}`}>{user.role}</span>
+                                    <button className="logout-btn" onClick={onLogout}>Logout</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="container">
+                        <div className="nav">
+                            <button 
+                                className={`nav-btn ${activeTab === 'dashboard' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('dashboard')}
+                            >
+                                <ChartIcon /> Dashboard
+                            </button>
+                            <button 
+                                className={`nav-btn ${activeTab === 'users' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('users')}
+                            >
+                                <UsersIcon /> Users
+                            </button>
+                            <button 
+                                className={`nav-btn ${activeTab === 'ai' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('ai')}
+                            >
+                                <BrainIcon /> Agentic AI
+                            </button>
+                        </div>
+                        
+                        {activeTab === 'dashboard' && renderDashboard()}
+                        {activeTab === 'users' && renderUsers()}
+                        {activeTab === 'ai' && renderAgenticAI()}
+                    </div>
+                </div>
+            );
+        }
+
+        // App Component
+        function App() {
+            const [user, setUser] = useState(null);
+            const [loading, setLoading] = useState(true);
+            
+            useEffect(() => {
+                const token = localStorage.getItem('token');
+                if (token) {
+                    // Validate token and get user info
+                    axios.get(`${API_URL}/api/dashboard/stats`, {
+                        headers: { Authorization: `Bearer ${token}` }
+                    })
+                    .then(() => {
+                        // Token valid, user is logged in (we'll get proper user data on dashboard)
+                        setUser({ name: 'User', role: 'unknown' });
+                        setLoading(false);
+                    })
+                    .catch(() => {
+                        localStorage.removeItem('token');
+                        setLoading(false);
+                    });
+                } else {
+                    setLoading(false);
+                }
+            }, []);
+            
+            const handleLogin = (userData) => {
+                setUser(userData);
+            };
+            
+            const handleLogout = () => {
+                localStorage.removeItem('token');
+                setUser(null);
+            };
+            
+            if (loading) {
+                return <div className="loading"><div className="spinner"></div></div>;
+            }
+            
+            return (
+                <div>
+                    {!user ? (
+                        <Login onLogin={handleLogin} />
+                    ) : (
+                        <Dashboard user={user} onLogout={handleLogout} />
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
